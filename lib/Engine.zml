@@ -1,0 +1,7 @@
+-- 模块内部使用解释器的全局能力（native + PRELUDE）
+local W = nil
+function make(r, c) W = tensor.zeros(r, c) return W end
+function layer_params()
+    local lin = nn.Linear(4, 2)
+    return lin:parameters()
+end
