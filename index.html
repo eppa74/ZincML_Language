@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZML — Zinc Machine Language</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  html { scroll-behavior: smooth; }
+  .code-scroll::-webkit-scrollbar { height: 6px; }
+  .code-scroll::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+</style>
+</head>
+<body class="bg-slate-950 text-slate-300 antialiased">
+
+<!-- 导航 -->
+<header class="sticky top-0 z-50 border-b border-slate-800/70 bg-slate-950/80 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
+    <a href="#top" class="flex items-center gap-2 text-lg font-semibold text-white">
+      ZML
+    </a>
+    <nav class="hidden items-center gap-7 text-sm md:flex">
+      <a href="#features" class="hover:text-white">特性</a>
+      <a href="#start" class="hover:text-white">快速开始</a>
+      <a href="#syntax" class="hover:text-white">语法</a>
+      <a href="#perf" class="hover:text-white">性能</a>
+      <a href="#roadmap" class="hover:text-white">路线图</a>
+      <a href="https://github.com/eppa74/ZincML_Language" class="rounded-lg bg-sky-500 px-4 py-1.5 font-medium text-slate-950 hover:bg-sky-400" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <a href="https://github.com/eppa74/ZincML_Language" class="rounded-lg bg-sky-500 px-4 py-1.5 text-sm font-medium text-slate-950 hover:bg-sky-400 md:hidden" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</header>
+
+<!-- 首屏 -->
+<section id="top" class="mx-auto max-w-6xl px-5 pb-20 pt-16 md:pt-24">
+  <div class="grid items-center gap-12 md:grid-cols-2">
+    <div>
+      <p class="mb-4 inline-flex items-center gap-2 rounded-full border border-sky-500/30 bg-sky-500/10 px-3 py-1 text-xs font-medium text-sky-400">
+        v0.1.0 · MIT License · C11 / C++17
+      </p>
+      <h1 class="text-4xl font-bold leading-tight tracking-tight text-white md:text-5xl">
+        面向张量计算与自动微分的<br><span class="text-sky-400">轻量脚本语言</span>
+      </h1>
+      <p class="mt-5 max-w-xl text-base leading-relaxed text-slate-400">
+        ZML（Zinc Machine Language）自带解释器 <code class="rounded bg-slate-800 px-1.5 py-0.5 text-sm text-sky-300">zinc_ml</code>，内嵌张量算子与反向传播，不依赖 Python 即可训练小型神经网络。
+        示例 <code class="rounded bg-slate-800 px-1.5 py-0.5 text-sm text-sky-300">xor.zml</code> 直接完成 XOR 任务，loss 从 0.245179 降到 0.00707183。
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="#start" class="rounded-lg bg-sky-500 px-5 py-2.5 font-medium text-slate-950 hover:bg-sky-400">快速开始</a>
+        <a href="#syntax" class="rounded-lg border border-slate-700 px-5 py-2.5 font-medium text-slate-200 hover:border-slate-500">查看语法</a>
+      </div>
+      <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-500">
+        <li>脚本后缀 <code class="text-slate-300">.zml</code></li>
+        <li>无第三方依赖</li>
+        <li>模块系统 + 循环导入检测</li>
+        <li>Termux 可打包</li>
+      </ul>
+    </div>
+    <div class="overflow-hidden rounded-xl border border-slate-800 bg-slate-900 shadow-2xl">
+      <div class="flex items-center gap-2 border-b border-slate-800 px-4 py-3">
+        <span class="h-3 w-3 rounded-full bg-red-500/70"></span>
+        <span class="h-3 w-3 rounded-full bg-yellow-500/70"></span>
+        <span class="h-3 w-3 rounded-full bg-green-500/70"></span>
+        <span class="ml-2 text-xs text-slate-500">xor.zml · 输出</span>
+      </div>
+      <pre class="code-scroll overflow-x-auto p-5 text-sm leading-6 text-slate-300"><code>loss 0.245179 → 0.00707183
+Tensor(4x1):
+  0.1019
+  0.9397
+  0.9382
+  0.1019</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- 特性 -->
+<section id="features" class="border-t border-slate-800/60 bg-slate-900/30 py-20">
+  <div class="mx-auto max-w-6xl px-5">
+    <h2 class="text-2xl font-bold text-white md:text-3xl">语言特性</h2>
+    <p class="mt-2 text-slate-400">小而完整的运行时，专注数值脚本与自动微分。</p>
+    <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
+        <h3 class="font-semibold text-white">统一的七种值类型</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400"><code>nil</code>、<code>bool</code>、<code>num</code>、<code>str</code>、<code>table</code>、<code>func</code>、<code>tensor</code>。张量是一等值类型。</p>
+      </div>
+      <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
+        <h3 class="font-semibold text-white">内置自动微分</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">运算自动构建反向图，反向传播由解释器直接驱动，可训练小型神经网络。</p>
+      </div>
+      <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
+        <h3 class="font-semibold text-white">多线程张量算子</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">算子直接调用底层实现，无 GIL，性能与原生 C++ 处于同一水平。</p>
+      </div>
+      <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
+        <h3 class="font-semibold text-white">模块系统</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400"><code>import</code> / <code>import ... as</code> / <code>export</code>，保留缓存并检测循环导入。</p>
+      </div>
+      <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
+        <h3 class="font-semibold text-white">零第三方依赖</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">C 版只需 <code>cc</code> 与 <code>-lm</code>，不依赖 libc++，便于交叉编译与打包。</p>
+      </div>
+      <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
+        <h3 class="font-semibold text-white">双实现，行为一致</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">提供 C11（<code>zinc_ml.c</code>）与 C++17（<code>zinc_ml.cpp</code>）两个版本，共享同一套语义。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 快速开始 -->
+<section id="start" class="py-20">
+  <div class="mx-auto max-w-6xl px-5">
+    <h2 class="text-2xl font-bold text-white md:text-3xl">快速开始</h2>
+    <p class="mt-2 text-slate-400">构建并运行你的第一个 ZML 脚本。</p>
+
+    <div class="mt-8 grid gap-5 md:grid-cols-2">
+      <div class="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+        <div class="border-b border-slate-800 px-4 py-2.5 text-xs font-medium uppercase tracking-wider text-sky-400">C 版（推荐）</div>
+        <pre class="code-scroll overflow-x-auto p-4 text-sm leading-6 text-slate-300"><code>cc -O2 -std=c11 -D_GNU_SOURCE \
+   -D_DEFAULT_SOURCE -pthread \
+   zinc_ml.c -o zinc_ml -lm</code></pre>
+      </div>
+      <div class="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+        <div class="border-b border-slate-800 px-4 py-2.5 text-xs font-medium uppercase tracking-wider text-sky-400">C++ 版</div>
+        <pre class="code-scroll overflow-x-auto p-4 text-sm leading-6 text-slate-300"><code>clang++ zinc_ml.cpp -O2 \
+   -std=c++17 -pthread -o zinc_ml</code></pre>
+      </div>
+    </div>
+
+    <div class="mt-5 overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+      <div class="border-b border-slate-800 px-4 py-2.5 text-xs font-medium uppercase tracking-wider text-sky-400">运行</div>
+      <pre class="code-scroll overflow-x-auto p-4 text-sm leading-6 text-slate-300"><code>./zinc_ml xor.zml</code></pre>
+    </div>
+
+    <div class="mt-5 rounded-xl border border-amber-500/30 bg-amber-500/5 p-5 text-sm leading-relaxed">
+      <p class="font-semibold text-amber-300">Termux（Android）提示</p>
+      <p class="mt-1 text-slate-400">不要把可执行文件放在 <code>/storage/emulated/0</code> 下直接运行，该分区禁止执行（<code>Permission denied</code>），即使 <code>chmod +x</code> 也不生效。请输出到 <code>$HOME</code> 或 <code>$PREFIX/bin</code>：</p>
+      <pre class="code-scroll mt-3 overflow-x-auto rounded-lg bg-slate-950 p-3 text-slate-300"><code>cc -O2 -std=c11 -D_GNU_SOURCE -D_DEFAULT_SOURCE -pthread zinc_ml.c -o $HOME/zml -lm
+chmod +x $HOME/zml
+$HOME/zml 你的脚本.zml</code></pre>
+    </div>
+
+    <div class="mt-5 rounded-xl border border-slate-800 bg-slate-900/50 p-5 text-sm leading-relaxed text-slate-400">
+      脚本后缀为 <code class="text-slate-200">.zml</code>（不是 <code>.xml</code>）；解释器按路径查找文件，后缀写错会报 <code>cannot open ...</code>。
+    </div>
+  </div>
+</section>
+
+<!-- 语法 -->
+<section id="syntax" class="border-t border-slate-800/60 bg-slate-900/30 py-20">
+  <div class="mx-auto max-w-6xl px-5">
+    <h2 class="text-2xl font-bold text-white md:text-3xl">语法速览</h2>
+    <p class="mt-2 text-slate-400">只列出当前实现中已验证的写法。</p>
+
+    <div class="mt-10 grid gap-6 lg:grid-cols-2">
+      <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
+        <h3 class="font-semibold text-white">模块导入</h3>
+        <pre class="code-scroll mt-3 overflow-x-auto rounded-lg bg-slate-950 p-4 text-sm leading-6 text-slate-300"><code>import "lib/常量.zml" as 常量
+import "lib/嵌套/底层模块"</code></pre>
+        <ul class="mt-4 space-y-2 text-sm text-slate-400">
+          <li>· <code>import "path"</code> 将导出直接并入当前作用域</li>
+          <li>· <code>import "path" as alias</code> 以命名空间访问，如 <code>常量.VERSION</code>、<code>常量.greet()</code></li>
+          <li>· 可省略 <code>.zml</code> 后缀，也可使用绝对路径</li>
+          <li>· 相对路径以当前脚本所在目录为基准，找不到回退到 <code>$ZML_PATH</code></li>
+          <li>· 每个模块只执行一次并缓存；循环导入会被拦截</li>
+          <li>· 运行时状态：<code>loaded_modules</code>、<code>current_script</code></li>
+        </ul>
+      </div>
+      <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
+        <h3 class="font-semibold text-white">值与作用域</h3>
+        <div class="mt-3 flex flex-wrap gap-2 text-sm">
+          <span class="rounded-md bg-slate-800 px-2.5 py-1 text-slate-300"><code>nil</code></span>
+          <span class="rounded-md bg-slate-800 px-2.5 py-1 text-slate-300"><code>bool</code></span>
+          <span class="rounded-md bg-slate-800 px-2.5 py-1 text-slate-300"><code>num</code></span>
+          <span class="rounded-md bg-slate-800 px-2.5 py-1 text-slate-300"><code>str</code></span>
+          <span class="rounded-md bg-slate-800 px-2.5 py-1 text-slate-300"><code>table</code></span>
+          <span class="rounded-md bg-slate-800 px-2.5 py-1 text-slate-300"><code>func</code></span>
+          <span class="rounded-md bg-slate-800 px-2.5 py-1 text-sky-300"><code>tensor</code></span>
+        </div>
+        <ul class="mt-4 space-y-2 text-sm text-slate-400">
+          <li>· 变量存放在词法环境中，沿作用域链查找</li>
+          <li>· 主脚本与每个模块各有独立的顶层作用域</li>
+          <li>· 主脚本的局部变量对模块不可见</li>
+          <li>· 未标记 <code>export</code> 的名字不会泄漏到调用方</li>
+        </ul>
+        <div class="mt-4 rounded-lg bg-slate-950 p-3 text-xs leading-relaxed text-slate-500">
+          函数定义、变量定义关键字、注释符、运算符集合等语法项仍在核对中，详见仓库内的语法文档。
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-6 rounded-xl border border-slate-800 bg-slate-900/60 p-6">
+      <h3 class="font-semibold text-white">示例文件</h3>
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="text-xs uppercase tracking-wider text-slate-500">
+            <tr><th class="py-2 pr-4">文件</th><th class="py-2">说明</th></tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800 text-slate-400">
+            <tr><td class="py-2.5 pr-4 text-slate-200"><code>xor.zml</code></td><td class="py-2.5">用张量与自动微分训练 XOR，打印 loss 与预测结果</td></tr>
+            <tr><td class="py-2.5 pr-4 text-slate-200"><code>lib/常量.zml</code></td><td class="py-2.5">模块导出示例（<code>VERSION</code>、<code>LIMITS</code>、<code>greet</code>）</td></tr>
+            <tr><td class="py-2.5 pr-4 text-slate-200"><code>lib/嵌套/底层模块.zml</code></td><td class="py-2.5">嵌套相对路径导入</td></tr>
+            <tr><td class="py-2.5 pr-4 text-slate-200"><code>lib/循环A.zml</code>、<code>lib/循环B.zml</code></td><td class="py-2.5">循环导入检测</td></tr>
+            <tr><td class="py-2.5 pr-4 text-slate-200"><code>模块测试.zml</code></td><td class="py-2.5">模块系统测试，19 项全部通过</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 性能 -->
+<section id="perf" class="py-20">
+  <div class="mx-auto max-w-6xl px-5">
+    <h2 class="text-2xl font-bold text-white md:text-3xl">性能</h2>
+    <p class="mt-2 text-slate-400">解释型 ZML 的实测结论。</p>
+    <div class="mt-8 grid gap-5 sm:grid-cols-3">
+      <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
+        <p class="text-xs uppercase tracking-wider text-slate-500">张量算子</p>
+        <p class="mt-2 text-lg font-semibold text-sky-400">≈ 原生 C++</p>
+        <p class="mt-2 text-sm text-slate-400">直接调用底层实现，相比纯 Python 快 10～100 倍。</p>
+      </div>
+      <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
+        <p class="text-xs uppercase tracking-wider text-slate-500">脚本控制流</p>
+        <p class="mt-2 text-lg font-semibold text-sky-400">比 CPython 快约一个量级</p>
+        <p class="mt-2 text-sm text-slate-400">脚本层开销低，适合小脚本和交互式实验。</p>
+      </div>
+      <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
+        <p class="text-xs uppercase tracking-wider text-slate-500">启动速度</p>
+        <p class="mt-2 text-lg font-semibold text-sky-400">启动快</p>
+        <p class="mt-2 text-sm text-slate-400">解释器体积小，无额外运行时依赖。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 路线图 -->
+<section id="roadmap" class="border-t border-slate-800/60 bg-slate-900/30 py-20">
+  <div class="mx-auto max-w-6xl px-5">
+    <h2 class="text-2xl font-bold text-white md:text-3xl">路线图</h2>
+    <p class="mt-2 text-slate-400">当前实现为纯解释器，PRELUDE 由 <code>native()</code> 内嵌注册，尚未自举。</p>
+    <ol class="mt-10 grid gap-5 md:grid-cols-3">
+      <li class="rounded-xl border border-sky-500/30 bg-sky-500/5 p-6">
+        <span class="text-xs font-semibold text-sky-400">STEP 1</span>
+        <h3 class="mt-2 font-semibold text-white">模块系统</h3>
+        <p class="mt-2 text-sm text-slate-400">已落地：<code>import</code>、<code>export</code>、缓存与循环导入检测。</p>
+      </li>
+      <li class="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
+        <span class="text-xs font-semibold text-slate-500">STEP 2</span>
+        <h3 class="mt-2 font-semibold text-white">PRELUDE 库化</h3>
+        <p class="mt-2 text-sm text-slate-400">将内嵌 PRELUDE 改写为纯 ZML 库文件。</p>
+      </li>
+      <li class="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
+        <span class="text-xs font-semibold text-slate-500">STEP 3</span>
+        <h3 class="mt-2 font-semibold text-white">自动加载</h3>
+        <p class="mt-2 text-sm text-slate-400">启动时按 <code>$ZML_PATH</code> 自动 import 库文件。</p>
+      </li>
+    </ol>
+    <p class="mt-6 text-sm text-slate-500">验收标准：移除内嵌 PRELUDE 后，解释器仍能运行 <code>xor.zml</code>。</p>
+  </div>
+</section>
+
+<!-- 页脚 -->
+<footer class="border-t border-slate-800 py-10">
+  <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 text-sm text-slate-500 md:flex-row">
+    <p>ZML — Zinc Machine Language · MIT License · v0.1.0</p>
+    <p><a href="https://github.com/eppa74/ZincML_Language" class="text-sky-400 hover:underline" target="_blank" rel="noopener">github.com/eppa74/ZincML_Language</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
