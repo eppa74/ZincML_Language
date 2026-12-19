@@ -1,6 +1,7 @@
 # ZML — Zinc Machine Language
 
 [Syntax](Syntax.md)
+
 ZML 是一门面向张量计算与自动微分的轻量脚本语言，自带解释器 `zinc_ml`。解释器内嵌张量算子与反向传播，可在不依赖 Python 的情况下训练小型神经网络，例如示例 `xor.zml` 直接完成 XOR 任务：loss 从 0.245179 降到 0.00707183，输出 `Tensor(4x1)`：0.1019 / 0.9397 / 0.9382 / 0.1019。
 
 - 语言：ZML，脚本后缀 `.zml`
