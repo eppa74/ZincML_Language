@@ -1,0 +1,72 @@
+-- ============================================================
+-- 模块系统验收测试：作用域 / 缓存 / 路径解析 / 循环检测 / export
+-- ============================================================
+local pass = 0
+local fail = 0
+function check(name, cond)
+    if cond then print("  [OK]   " .. name) ; pass = pass + 1
+    else print("  [FAIL] " .. name) ; fail = fail + 1 end
+end
+
+print("== 1. import 直接并入当前作用域 ==")
+import "lib/向量.zml"
+check("dot 可用", dot({1,2,3}, {4,5,6}) == 32)
+check("norm 可用", norm({3,4}) == 5)
+
+print("== 2. import as 命名空间 ==")
+import "lib/常量.zml" as 常量
+check("常量.VERSION", 常量.VERSION == "1.0.3")
+check("常量.LIMITS.max", 常量.LIMITS.max == 4096)
+check("常量.greet()", 常量.greet("zml") == "hello zml from 常量.zml")
+
+print("== 3. export 白名单：未标 export 的不该泄漏 ==")
+check("内部缓存 未导出", 内部缓存 == nil)
+check("不该被导出 未导出", 不该被导出 == nil)
+
+print("== 4. 模块看不到主脚本的局部变量 ==")
+local 主脚本私有 = "main-only"
+import "lib/可见性.zml"
+check("模块读不到主脚本局部", 能看到主脚本局部 == false)
+
+print("== 5. 缓存：同一路径只执行一次 ==")
+import "lib/副作用.zml" as s1
+import "lib/副作用.zml" as s2
+local r = require("lib/副作用.zml")
+check("三次 import 只加载一次", s1.LOAD_COUNT == 1 and s2.LOAD_COUNT == 1 and r.LOAD_COUNT == 1)
+check("导出表是同一份", s1.TAG == s2.TAG)
+
+print("== 6. 嵌套 import 的相对路径基于当前文件 ==")
+import "lib/嵌套/中层.zml" as 中层
+local rep = 中层.report()
+check("中层能 import 同目录底层", string.find(rep, "底层.zml") > 0)
+print("       " .. rep)
+
+print("== 7. 无扩展名 / 绝对路径 ==")
+local m = require("lib/常量")
+check("省略 .zml 后缀", m.VERSION == "1.0.3")
+local m2 = require(io.abs("lib/常量.zml"))
+check("绝对路径", m2.LIMITS.min == 1)
+
+print("== 8. 模块里能用全局 native 与 PRELUDE ==")
+import "lib/引擎.zml" as eng
+local t = eng.make(3, 4)
+check("模块内调用 tensor.zeros", t:shape()[1] == 3 and t:shape()[2] == 4)
+check("模块内调用 nn.Linear", #eng.layer_params() == 2)
+
+print("== 9. 找不到模块要报清晰错误 ==")
+local r1 = pcall(function() import "lib/不存在.zml" end)
+check("缺失模块报错", r1[1] == false)
+print("       报错: " .. string.split(r1[2], "\n")[1])
+
+print("== 10. 循环导入必须报错，不能返回半成品 ==")
+local r2 = pcall(function() import "lib/循环A.zml" end)
+check("循环导入被拦截", r2[1] == false)
+print("       报错: " .. tostring(r2[2]))
+
+print("== 11. loaded_modules / current_script ==")
+local lm = loaded_modules()
+check("已加载模块数 >= 6", #lm >= 6)
+check("current_script 是主脚本", string.find(current_script(), "模块测试.zml") > 0)
+
+print("")
+print("通过 " .. pass .. " 项，失败 " .. fail .. " 项")
