@@ -1,0 +1,4 @@
+-- lib/常量.zml  无 export -> v1 语义：顶层全部导出
+VERSION = "1.0.3"
+LIMITS = {max = 4096, min = 1}
+function greet(n) return "hello " .. n .. " from " .. __name end
