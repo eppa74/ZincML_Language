@@ -1,0 +1,6 @@
+-- 缓存证明：被多次 import 也只应打印一次
+local SID = 0
+SID = SID + 1
+print("[LOAD] 副作用.zml 被执行（第 " .. SID .. " 次，只应出现一次）")
+export local LOAD_COUNT = SID
+export local TAG = "side-effect"

@@ -1,0 +1,15 @@
+-- lib/向量.zml  演示 export 白名单：只有标了 export 的才对外可见
+export local function dot(a, b)
+    local s = 0
+    for i = 1, #a do s = s + a[i] * b[i] end
+    return s
+end
+
+export function norm(v)
+    local s = 0
+    for i = 1, #v do s = s + v[i] * v[i] end
+    return math.sqrt(s)
+end
+
+local 内部缓存 = {}
+local function 不该被导出() return "secret" end
