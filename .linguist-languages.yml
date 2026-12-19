@@ -1,0 +1,9 @@
+ZML:
+  type: programming
+  color: "#4a90d9"
+  extensions:
+    - ".zml"
+  ace_mode: text
+  aliases:
+    - Zinc Machine Language
+  parser: false
